@@ -1,0 +1,145 @@
+Welcome to the UTS-RPL wiki!blog-management/
+├── index.html       # Halaman utama menampilkan daftar blog
+├── create.html      # Halaman untuk menambah blog baru
+├── style.css        # Styling untuk semua halaman
+└── script.js        # Logika JavaScript untuk CRUD
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blog Management</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <h1>Blog Management System</h1>
+    <button onclick="window.location.href='create.html'">Create New Post</button>
+    <div id="post-list"></div>
+
+    <script src="script.js"></script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create New Post</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <h1>Create New Blog Post</h1>
+    <form onsubmit="createPost(); return false;">
+        <input type="text" id="title" placeholder="Enter Title" required>
+        <textarea id="content" placeholder="Enter Content" required></textarea>
+        <button type="submit">Add Post</button>
+    </form>
+    <button onclick="window.location.href='index.html'">Back to Home</button>
+
+    <script src="script.js"></script>
+</body>
+</html>
+body {
+    font-family: Arial, sans-serif;
+    max-width: 600px;
+    margin: 0 auto;
+    padding: 20px;
+    background-color: #f9f9f9;
+}
+
+h1 {
+    text-align: center;
+    color: #333;
+}
+
+form {
+    display: flex;
+    flex-direction: column;
+}
+
+input, textarea {
+    margin-bottom: 10px;
+    padding: 10px;
+    font-size: 16px;
+}
+
+button {
+    padding: 10px;
+    font-size: 16px;
+    background-color: #4CAF50;
+    color: white;
+    border: none;
+    cursor: pointer;
+    border-radius: 4px;
+}
+
+button:hover {
+    background-color: #45a049;
+}
+
+#post-list .post-item {
+    background-color: #fff;
+    padding: 10px;
+    margin: 10px 0;
+    border-radius: 5px;
+    box-shadow: 0px 0px 5px rgba(0, 0, 0, 0.1);
+}
+
+.post-item button {
+    margin-left: 10px;
+}
+let posts = JSON.parse(localStorage.getItem("posts")) || [];
+
+// Fungsi untuk membuat postingan baru
+function createPost() {
+    const title = document.getElementById("title").value;
+    const content = document.getElementById("content").value;
+
+    const post = { title, content };
+    posts.push(post);
+    localStorage.setItem("posts", JSON.stringify(posts));
+    window.location.href = "index.html";
+}
+
+// Fungsi untuk menampilkan daftar postingan
+function displayPosts() {
+    const postList = document.getElementById("post-list");
+    postList.innerHTML = "";
+
+    posts.forEach((post, index) => {
+        const postItem = document.createElement("div");
+        postItem.className = "post-item";
+        postItem.innerHTML = `
+            <h2>${post.title}</h2>
+            <p>${post.content}</p>
+            <button onclick="editPost(${index})">Edit</button>
+            <button onclick="deletePost(${index})">Delete</button>
+        `;
+        postList.appendChild(postItem);
+    });
+}
+
+// Fungsi untuk mengedit postingan
+function editPost(index) {
+    const title = prompt("Update title:", posts[index].title);
+    const content = prompt("Update content:", posts[index].content);
+
+    if (title && content) {
+        posts[index].title = title;
+        posts[index].content = content;
+        localStorage.setItem("posts", JSON.stringify(posts));
+        displayPosts();
+    }
+}
+
+// Fungsi untuk menghapus postingan
+function deletePost(index) {
+    posts.splice(index, 1);
+    localStorage.setItem("posts", JSON.stringify(posts));
+    displayPosts();
+}
+
+// Menampilkan postingan saat halaman utama dimuat
+if (window.location.pathname.endsWith("index.html")) {
+    displayPosts();
+}
